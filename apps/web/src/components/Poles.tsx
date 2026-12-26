@@ -162,7 +162,7 @@ export function Poles({ day, now, minutes, choice, starts, markerRef, onWish }: 
           ))}
         </div>
       </div>
-      <p className="mt-3 max-w-md text-sm leading-relaxed text-ink-soft">{texts.hint}</p>
+      <p className="mt-2 max-w-md text-sm leading-snug text-ink-soft">{texts.hint}</p>
     </div>
   );
 }

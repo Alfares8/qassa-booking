@@ -6,7 +6,7 @@ import { Customer } from './components/Customer.tsx';
 import type { Arrival } from './components/Diary.tsx';
 import { LanguageSwitch } from './components/LanguageSwitch.tsx';
 import { Shop } from './components/Shop.tsx';
-import { LANGUAGES, LocaleProvider, useLanguage } from './i18n/index.ts';
+import { LANGUAGES, LocaleProvider, useLanguage, type Language } from './i18n/index.ts';
 
 const SIDES = ['customer', 'shop'] as const;
 type Side = (typeof SIDES)[number];
@@ -42,7 +42,7 @@ export function App({ client }: { readonly client: ShopClient }) {
   return (
     <LocaleProvider language={language}>
       <MotionConfig reducedMotion="user">
-        <div className={`min-h-dvh xl:h-dvh xl:min-h-[40rem] ${both ? 'xl:grid xl:grid-cols-[minmax(0,48rem)_minmax(30rem,1fr)]' : ''}`}>
+        <div className={`min-h-dvh xl:h-dvh ${both ? 'xl:grid xl:grid-cols-[minmax(0,48rem)_minmax(30rem,1fr)]' : ''}`}>
           <div className={`mx-auto w-full max-w-3xl flex-col xl:flex xl:min-h-0 xl:overflow-y-auto ${sides.includes('customer') ? '' : 'xl:hidden'}`}>
             <header className="flex flex-wrap items-center justify-between gap-x-6 px-5 pt-3 sm:px-8 xl:flex-nowrap xl:pt-4 xl:pb-4">
               <h1 className="font-display text-5xl leading-none">{texts.brand}</h1>
@@ -74,25 +74,37 @@ export function App({ client }: { readonly client: ShopClient }) {
                 <Customer client={client} date={date} onDate={setDate} onBooked={receive} onSeeDiary={both ? () => show('shop') : undefined} />
               </main>
             )}
-            {client.demo && (
-              <p className={`px-5 py-4 text-sm text-ink-soft sm:px-8 ${visibility('customer')}`}>
-                {texts.demo}{' '}
-                {both && (
-                  <a className="hidden underline underline-offset-4 xl:inline" href={`?view=shop&lang=${language}`} target="_blank" rel="noreferrer">
-                    {texts.secondWindow}
-                  </a>
-                )}
-              </p>
-            )}
+            {client.demo && <DemoNote language={language} className={`xl:hidden ${visibility('customer')}`} />}
           </div>
 
           {sides.includes('shop') && (
             <section aria-label={texts.shop} className={`flex min-h-0 flex-col bg-porcelain xl:h-dvh xl:shadow-[0_0_40px_rgb(15_47_43/0.25)] ${visibility('shop')}`}>
               <Shop client={client} date={date} arrival={arrival} shown={front === 'shop'} />
+              {client.demo && <DemoNote language={language} offerWindow={both} className="border-t border-rule max-xl:hidden" />}
             </section>
           )}
         </div>
       </MotionConfig>
     </LocaleProvider>
+  );
+}
+
+interface DemoNoteProps {
+  readonly language: Language;
+  readonly className: string;
+  readonly offerWindow?: boolean;
+}
+
+function DemoNote({ language, className, offerWindow = false }: DemoNoteProps) {
+  const { texts } = LANGUAGES[language];
+  return (
+    <p className={`px-5 py-3 text-sm text-ink-soft sm:px-8 ${className}`}>
+      {texts.demo}{' '}
+      {offerWindow && (
+        <a className="underline underline-offset-4" href={`?view=shop&lang=${language}`} target="_blank" rel="noreferrer">
+          {texts.secondWindow}
+        </a>
+      )}
+    </p>
   );
 }

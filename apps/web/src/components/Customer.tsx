@@ -102,7 +102,7 @@ export function Customer({ client, date, onDate, onBooked, onSeeDiary }: Custome
         <DayPicker days={days} value={date} onChange={onDate} />
       </div>
 
-      <section aria-label={texts.time} className="poles px-5 pt-6 pb-6 sm:px-8 xl:pt-1 xl:[grid-area:poles]">
+      <section aria-label={texts.time} className="poles px-5 pt-6 pb-6 sm:px-8 xl:pt-0 xl:pb-3 xl:[grid-area:poles]">
         {day?.hours && (
           <Poles
             day={{ ...day, hours: day.hours }}

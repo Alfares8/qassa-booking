@@ -66,6 +66,15 @@ function Fact({ label, value }: { readonly label: string; readonly value: string
   );
 }
 
+/** Scrolls only the list if it has its own scroll bar, so the customer's side stays where it is. */
+function bringIntoView(strip: HTMLElement): void {
+  const row = strip.closest('li');
+  const list = strip.closest('ol');
+  if (!row || !list) return;
+  if (list.scrollHeight > list.clientHeight) list.scrollTop = row.offsetTop - (list.clientHeight - row.offsetHeight) / 2;
+  else row.scrollIntoView({ block: 'center' });
+}
+
 interface EntryProps {
   readonly booking: Booking;
   readonly from: DOMRect | null;
@@ -84,7 +93,7 @@ function Entry({ booking, from, shown, asking, onAsk, onCancel }: EntryProps) {
     // On a phone the diary is hidden at first, so the strip waits until somebody looks.
     if (!from || landed.current || !strip.current?.offsetWidth) return;
     landed.current = true;
-    strip.current.scrollIntoView({ block: 'center' });
+    bringIntoView(strip.current);
     flyIn(strip.current, from);
     whirl(booking.barber);
   }, [from, shown, booking.barber]);
