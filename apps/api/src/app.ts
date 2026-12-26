@@ -5,13 +5,11 @@ import { rateLimit } from 'express-rate-limit';
 import helmet from 'helmet';
 import { z } from 'zod';
 import {
-  BARBER_IDS,
   BookingRefused,
   bookingSchema,
-  busyTimes,
+  busyDay,
   checkRules,
   dateSchema,
-  openingHours,
   type BookingStore,
 } from '@qassa/core';
 import { LiveDays } from './live.ts';
@@ -71,12 +69,9 @@ export function createApp(options: AppOptions): Express {
     response.json({ status: 'ok' });
   });
 
-  /** For customers: when each barber is busy, and nothing about who or why. */
   app.get('/api/days/:date', (request, response) => {
     const date = parse(dateSchema, request.params['date']);
-    const booked = store.on(date);
-    const busy = Object.fromEntries(BARBER_IDS.map((id) => [id, busyTimes(id, booked.filter(({ barber }) => barber === id))]));
-    response.set('Cache-Control', 'no-store').json({ date, hours: openingHours(date), busy });
+    response.set('Cache-Control', 'no-store').json(busyDay(date, store.on(date)));
   });
 
   app.get('/api/days/:date/events', (request, response) => {

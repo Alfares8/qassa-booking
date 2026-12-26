@@ -1,0 +1,110 @@
+@import 'tailwindcss';
+@import '@fontsource/lalezar/arabic-400.css';
+@import '@fontsource/lalezar/latin-400.css';
+@import '@fontsource/lalezar/latin-ext-400.css';
+@import '@fontsource-variable/rubik/wght.css';
+
+@theme {
+  --color-tile: #c3dfd7;
+  --color-porcelain: #fbfdfc;
+  --color-ink: #0f2f2b;
+  --color-ink-soft: #3f5f58;
+  --color-line: #97bdb2;
+  --color-rule: #cddfe6;
+  --color-red: #c9252d;
+  --color-blue: #20409a;
+  --font-display: 'Lalezar', 'Rubik Variable', sans-serif;
+  --font-sans: 'Rubik Variable', sans-serif;
+}
+
+@layer base {
+  html {
+    background-color: var(--color-tile);
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+    -webkit-text-size-adjust: 100%;
+  }
+  body {
+    /* Grout between the wall tiles. */
+    background:
+      linear-gradient(rgb(255 255 255 / 0.4) 2px, transparent 2px) 0 -1px / 5.5rem 5.5rem,
+      linear-gradient(90deg, rgb(255 255 255 / 0.4) 2px, transparent 2px) -1px 0 / 5.5rem 5.5rem;
+  }
+  button,
+  a,
+  label {
+    -webkit-tap-highlight-color: transparent;
+  }
+  button:not(:disabled),
+  label:has(input[type='radio']),
+  select {
+    cursor: pointer;
+  }
+  :focus-visible {
+    outline: 3px solid var(--color-blue);
+    outline-offset: 2px;
+  }
+}
+
+@layer components {
+  /* Height of a quarter of an hour. Small screens get a shorter day, never a cut one. */
+  .poles {
+    --quarter: clamp(0.68rem, calc((100dvh - 16rem) / 36), 1.05rem);
+  }
+
+  .tube {
+    position: relative;
+    height: 100%;
+    overflow: hidden;
+    background: var(--color-porcelain);
+  }
+  /* Light from one side makes the flat stripes round. */
+  .tube::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background: linear-gradient(
+      90deg,
+      rgb(15 47 43 / 0.46),
+      rgb(15 47 43 / 0.1) 16%,
+      rgb(255 255 255 / 0.78) 29%,
+      rgb(255 255 255 / 0) 44%,
+      rgb(15 47 43 / 0.06) 66%,
+      rgb(15 47 43 / 0.42)
+    );
+  }
+
+  .chrome {
+    background: linear-gradient(90deg, #4f6665, #dce7e6 20%, #fff 29%, #8ea5a3 46%, #e6eeed 72%, #536b6a);
+  }
+
+  .stripes {
+    overflow: hidden;
+  }
+  .stripes > i {
+    position: absolute;
+    inset: -48px 0 0;
+    background: url('./stripes.svg') 0 0 / 100% 48px;
+    will-change: transform;
+  }
+  .strip-in-flight {
+    position: fixed;
+    inset: 0 auto auto 0;
+    z-index: 50;
+    pointer-events: none;
+    box-shadow: 0 12px 24px -8px rgb(15 47 43 / 0.5);
+  }
+
+  /* The scale is a comb: long teeth for hours, short ones for quarters. */
+  .comb {
+    background:
+      repeating-linear-gradient(to bottom, var(--color-ink) 0 1.5px, transparent 1.5px calc(var(--quarter) * 4)) var(--comb-side) 0 / 1.1rem 100%
+        no-repeat,
+      repeating-linear-gradient(to bottom, var(--color-ink) 0 1px, transparent 1px var(--quarter)) var(--comb-side) 0 / 0.55rem 100% no-repeat;
+    --comb-side: right;
+  }
+  [dir='rtl'] .comb {
+    --comb-side: left;
+  }
+}

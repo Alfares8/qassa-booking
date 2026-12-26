@@ -1,5 +1,5 @@
 import { openingHours, shopTime, type DateId } from './calendar.ts';
-import { BREAKS, NOTICE, STEP, type BarberId, type Interval } from './shop.ts';
+import { BARBER_IDS, BREAKS, NOTICE, STEP, type BarberId, type Interval } from './shop.ts';
 
 export const overlaps = (a: Interval, b: Interval): boolean => a.start < b.end && b.start < a.end;
 
@@ -16,6 +16,21 @@ export function merge(intervals: readonly Interval[]): readonly Interval[] {
 
 /** Times a barber cannot take customers: booked ones and the break. */
 export const busyTimes = (barber: BarberId, booked: readonly Interval[]): readonly Interval[] => merge([...booked, BREAKS[barber]]);
+
+/** What customers may know about a day: when each barber is busy, and nothing about who or why. */
+export interface BusyDay {
+  readonly date: DateId;
+  readonly hours: Interval | null;
+  readonly busy: Readonly<Record<BarberId, readonly Interval[]>>;
+}
+
+export function busyDay(date: DateId, bookings: readonly (Interval & { readonly barber: BarberId })[]): BusyDay {
+  const busy = {} as Record<BarberId, readonly Interval[]>;
+  for (const id of BARBER_IDS) {
+    busy[id] = busyTimes(id, bookings.filter(({ barber }) => barber === id).map(({ start, end }) => ({ start, end })));
+  }
+  return { date, hours: openingHours(date), busy };
+}
 
 /** First minute of `date` that can still be booked. */
 export function earliestStart(date: DateId, now: Date): number {
