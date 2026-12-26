@@ -110,7 +110,9 @@ function Entry({ booking, from, shown, asking, onAsk, onCancel }: EntryProps) {
       </span>
       <span className="font-medium tabular-nums">{formatTime(booking.start)}</span>
       <span className="min-w-0">
-        <span className="block truncate font-medium">{booking.name}</span>
+        <span className="block truncate font-medium">
+          <bdi>{booking.name}</bdi>
+        </span>
         <span className="block truncate text-sm text-ink-soft sm:hidden">
           {texts.services[booking.service]}, {texts.barbers[booking.barber]}
         </span>

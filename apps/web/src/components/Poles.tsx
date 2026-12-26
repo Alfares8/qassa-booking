@@ -148,9 +148,7 @@ export function Poles({ day, now, minutes, choice, starts, markerRef, onWish }: 
               onKeyDown={pressKey}
             >
               <span className="chrome absolute inset-x-[max(0.3rem,calc(50%-2.6rem))] -top-1 h-1 rounded-full" />
-              <span className="absolute inset-y-0 inset-x-[max(0.7rem,calc(50%-2.2rem))] flex items-center justify-center bg-red text-xs leading-none font-medium text-white tabular-nums">
-                {formatTime(choice.start)}
-              </span>
+              <span className="absolute inset-y-0 inset-x-[max(0.7rem,calc(50%-2.2rem))] bg-red" />
               <span className="chrome absolute inset-x-[max(0.3rem,calc(50%-2.6rem))] -bottom-1 h-1 rounded-full" />
             </motion.div>
           )}
@@ -162,7 +160,7 @@ export function Poles({ day, now, minutes, choice, starts, markerRef, onWish }: 
           ))}
         </div>
       </div>
-      <p className="mt-2 max-w-md text-sm leading-snug text-ink-soft">{texts.hint}</p>
+      <p className="mt-2 max-w-md text-sm leading-snug text-pretty text-ink-soft">{texts.hint}</p>
     </div>
   );
 }

@@ -3,18 +3,24 @@ import {
   BREAKS,
   openingHours,
   overlaps,
-  SERVICE_IDS,
   SERVICES,
   STEP,
   timeOf,
   type Booking,
   type DateId,
+  type ServiceId,
 } from '@qassa/core';
 
-const NAMES = [
-  'Jonas', 'Ahmad', 'Leon', 'Mehmet', 'Paul', 'Karim', 'Finn', 'Omar', 'Luca', 'Deniz', 'Noah', 'Hassan',
-  'Elias', 'Can', 'Felix', 'Rami', 'Ben', 'Murat', 'Samuel', 'Tarek', 'Moritz', 'Nabil', 'Anton', 'Kerem',
+/** Made-up customers. More than a day can hold, so nobody comes in twice. */
+const CUSTOMERS = [
+  'Jonas', 'Ahmad S.', 'Leon', 'Mehmet', 'Oskar', 'Karim', 'Finn', 'Omar', 'Luca', 'Deniz', 'Noah W.', 'Hassan',
+  'Elias', 'Can', 'Felix', 'Rami', 'Ben', 'Murat A.', 'Samuel', 'Tarek', 'Moritz', 'Nabil', 'Emre T.', 'Kerem',
+  'Jannik', 'Bilal', 'Paul', 'Murat D.', 'Ole', 'Ibrahim', 'Tim', 'Ahmad H.', 'David', 'Marek', 'Emil', 'Yassin',
+  'Noah B.', 'Serkan', 'Lukas', 'Fadi', 'Bruno', 'Kaan', 'Leon K.', 'Adam', 'Matteo', 'Hussein', 'Till', 'Baran',
 ] as const;
+
+/** What ten customers ask for. Most of them just want a haircut. */
+const TEN_CUSTOMERS: readonly ServiceId[] = ['cut', 'cut', 'cut', 'cut', 'both', 'both', 'child', 'child', 'beard', 'shave'];
 
 /** Small seeded random generator (mulberry32), so a day looks the same in every window. */
 function randomFrom(text: string): () => number {
@@ -27,22 +33,32 @@ function randomFrom(text: string): () => number {
   };
 }
 
+function shuffled<T>(list: readonly T[], random: () => number): T[] {
+  const cards = [...list];
+  for (let last = cards.length - 1; last > 0; last -= 1) {
+    const other = Math.floor(random() * (last + 1));
+    [cards[last], cards[other]] = [cards[other] as T, cards[last] as T];
+  }
+  return cards;
+}
+
 /** A believable day for the demo: about two thirds full, with gaps to book. */
 export function sampleDay(date: DateId): readonly Booking[] {
   const hours = openingHours(date);
   if (!hours) return [];
   const bookings: Booking[] = [];
+  const names = shuffled(CUSTOMERS, randomFrom(date));
   for (const barber of BARBER_IDS) {
     const random = randomFrom(date + barber);
-    const pick = <T>(list: readonly T[]): T => list[Math.floor(random() * list.length)] as T;
     let start = hours.start + (random() < 0.5 ? 0 : STEP * 2);
     while (start < hours.end) {
-      const service = pick(SERVICE_IDS);
+      const service = TEN_CUSTOMERS[Math.floor(random() * TEN_CUSTOMERS.length)] as ServiceId;
       const time = timeOf({ service, start });
       if (overlaps(time, BREAKS[barber])) start = BREAKS[barber].end;
       else if (time.end > hours.end) break;
       else {
-        bookings.push({ id: `sample-${date}-${barber}-${start}`, service, barber, date, ...time, name: pick(NAMES), cents: SERVICES[service].cents });
+        const name = names[bookings.length % names.length] as string;
+        bookings.push({ id: `sample-${date}-${barber}-${start}`, service, barber, date, ...time, name, cents: SERVICES[service].cents });
         start = time.end + (random() < 0.5 ? 0 : STEP * (2 + Math.floor(random() * 4)));
       }
     }

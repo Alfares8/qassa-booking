@@ -149,7 +149,7 @@ export function Customer({ client, date, onDate, onBooked, onSeeDiary }: Custome
               </p>
             )}
             {!choice && day && <p className="mb-3 text-sm">{texts.full}</p>}
-            <div className="grid grid-cols-[2fr_3fr] items-end gap-3 xl:grid-cols-1">
+            <div className="grid grid-cols-[1fr_1.8fr] items-end gap-3 xl:grid-cols-1">
               <label className="text-sm font-medium">
                 {texts.name}
                 <input
@@ -165,7 +165,7 @@ export function Customer({ client, date, onDate, onBooked, onSeeDiary }: Custome
               <button
                 type="submit"
                 disabled={!choice || status.step === 'sending'}
-                className="min-h-12 bg-red px-3 font-medium text-white hover:bg-[#b01f27] disabled:opacity-60"
+                className="min-h-12 bg-red px-2 font-medium text-white hover:bg-[#b01f27] disabled:opacity-60"
               >
                 {status.step === 'sending' || !choice
                   ? texts.sending

@@ -24,12 +24,6 @@
     font-family: var(--font-sans);
     -webkit-text-size-adjust: 100%;
   }
-  body {
-    /* Grout between the wall tiles. */
-    background:
-      linear-gradient(rgb(255 255 255 / 0.4) 2px, transparent 2px) 0 -1px / 5.5rem 5.5rem,
-      linear-gradient(90deg, rgb(255 255 255 / 0.4) 2px, transparent 2px) -1px 0 / 5.5rem 5.5rem;
-  }
   button,
   a,
   label {
