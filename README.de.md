@@ -4,52 +4,43 @@
 
 [![Drei Barberpfosten zeigen den Tag: gestreift ist belegt, weiß ist frei. Daneben das Terminbuch](docs/qassa.jpg)](https://alfares8.github.io/qassa-booking/?lang=de)
 
-**Ausprobieren: <https://alfares8.github.io/qassa-booking/?lang=de>**
+Online-Termine für einen Barbershop mit drei Stühlen. Jeder Barber hat einen Pfosten, und der Pfosten ist sein Tag vom Öffnen bis zum Schließen. Gestreift ist belegt, weiß ist frei. Der Kunde zieht eine rote Marke auf eine freie Stelle, schreibt seinen Namen und bucht.
 
-Terminbuchung für Barbershops. Jeder Barber hat einen Pfosten, und der Pfosten ist der Tag: gestreift ist belegt, weiß ist frei. Kunden ziehen eine rote Marke auf eine freie Stelle und buchen. Der Termin steht sofort im Buch des Salons.
+Zum Ausprobieren die [Kundenseite](https://alfares8.github.io/qassa-booking/?lang=de) öffnen und das [Terminbuch](https://alfares8.github.io/qassa-booking/?view=shop&lang=de) in einem zweiten Fenster danebenlegen.
 
-Wer beide Seiten sehen will, öffnet die Kundenseite und das Terminbuch in zwei Fenstern. Sie bleiben im Gleichschritt.
+## Der Weg einer Buchung
 
-## Aufbau
+1. Die Seite schickt Leistung, Barber, Tag, Beginn und Namen. Preis und Dauer fehlen absichtlich, eine Anfrage damit wird abgelehnt.
+2. Der Server prüft Öffnungszeiten, Pausen und die Feiertage in Niedersachsen und ob die Zeit schon vorbei ist.
+3. SQLite speichert für jede Viertelstunde auf dem Stuhl eine Zeile. Tag, Barber und Minute bilden den Primärschlüssel. Wer einen Moment später kommt, bekommt deshalb einen 409 und die nächste freie Zeit angeboten. Im Test fragen zwanzig Kunden gleichzeitig nach derselben Zeit, und einer bekommt sie.
+4. Alle offenen Seiten erfahren, dass sich der Tag geändert hat, und laden ihn neu. Kunden sehen nur, wann ein Barber belegt ist. Die Namen stehen im Terminbuch, und das verlangt den Schlüssel des Salons.
 
-| Ordner | Aufgabe | Werkzeuge |
-| --- | --- | --- |
-| `packages/core` | Öffnungszeiten, Feiertage, freie Zeiten, Buchungsregeln | TypeScript, Zod |
-| `apps/web` | Kundenseite und Terminbuch | React, TypeScript, Tailwind CSS, GSAP, Framer Motion |
-| `apps/api` | Buchungen, Terminbuch, Live-Aktualisierung | Node.js, Express, SQLite |
+## Für einen anderen Salon
 
-## Starten
-
-Voraussetzung ist Node.js ab Version 22.13.
+Leistungen, Preise, Barber, Öffnungszeiten und Pausen stehen in `packages/core/src/shop.ts`. Die Texte liegen in `apps/web/src/i18n`, eine Datei für jede der zwölf Sprachen.
 
 ```bash
 npm install
-cp apps/api/.env.example apps/api/.env
+cp apps/api/.env.example apps/api/.env   # in SHOP_KEY gehört ein langer Zufallstext
 npm run dev:api
 ```
 
-In `SHOP_KEY` gehört ein eigener langer Zufallstext. In einem zweiten Terminal:
+Und in einem zweiten Terminal:
 
 ```bash
 VITE_API_URL=http://localhost:4000 npm run dev:web
 ```
 
-Kunden nutzen `http://localhost:5173`, der Salon `http://localhost:5173/?view=shop` mit seinem Schlüssel. Ohne `VITE_API_URL` läuft die Seite als Demo mit erfundenen Daten. Tests startet `npm test`.
+Voraussetzung ist Node.js ab Version 22.13. Kunden öffnen `http://localhost:5173`, der Salon `http://localhost:5173/?view=shop`. Ohne `VITE_API_URL` läuft die Seite mit erfundenen Daten und ohne Server. Die Tests startet `npm test`.
 
-## Warum so gebaut
+## Code
 
-- **Doppelte Buchungen verhindert die Datenbank.** Jede Viertelstunde auf einem Stuhl ist eine Zeile mit Primärschlüssel. Wollen zwanzig Kunden gleichzeitig dieselbe Zeit, bekommt sie genau einer.
-- **Kunden erfahren nie Namen.** Sie sehen nur, wann ein Barber belegt ist.
-- **Live-Meldungen enthalten keine Daten.** Der Server sagt nur, dass sich der Tag geändert hat. Jede Seite fragt dann ab, was sie sehen darf.
-- **Preis und Dauer bestimmt der Server.** Eine Anfrage mit eigenen Werten wird abgelehnt.
-- **Die Demo nutzt dieselben Regeln wie der Server.** Beide Speicher müssen dieselben Tests bestehen.
-- **Zwölf Sprachen, je eine Datei.** Fehlt ein Text, bricht der Build ab.
+`packages/core` kennt die Regeln und weiß nichts von Browser oder Datenbank. `apps/web` (React, Tailwind CSS, GSAP, Framer Motion) und `apps/api` (Express, SQLite) benutzen es beide. Die Demo auch, und ihr Speicher muss dieselben Tests bestehen wie die echte Datenbank.
 
-## Grenzen
+## Was fehlt
 
-- Die veröffentlichte Seite ist eine Demo. Ihre Termine liegen nur im Browser und sind nach dem Neuladen weg. Die API läuft auf dem eigenen Rechner oder bei jedem Node.js-Hoster.
-- Ein gemeinsamer Schlüssel öffnet das Terminbuch. Ein Salon mit Personal bräuchte Benutzerkonten.
-- Erinnerungen per E-Mail oder SMS gibt es nicht.
-- Die neun Übersetzungen außer Arabisch, Englisch und Deutsch sollte ein Muttersprachler lesen, bevor ein echter Salon sie nutzt.
+Vor allem Benutzerkonten: Ein gemeinsamer Schlüssel öffnet das Terminbuch, das ist zu wenig für einen Salon mit wechselndem Personal. Erinnerungen per E-Mail oder SMS gibt es auch nicht. Neun der zwölf Übersetzungen warten noch auf einen Muttersprachler, Arabisch, Englisch und Deutsch sind Korrektur gelesen.
+
+Hinter der veröffentlichten Seite steht kein Server. Ihre Termine bleiben im Browser und sind nach dem Neuladen weg.
 
 Gebaut mit Hilfe von Claude (KI).

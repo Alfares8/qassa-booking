@@ -4,69 +4,51 @@
 
 [![Three barber's poles show the day: stripes are taken, white is free. Next to them the diary of the shop](docs/qassa.jpg)](https://alfares8.github.io/qassa-booking/?lang=en)
 
-**Try it: <https://alfares8.github.io/qassa-booking/?lang=en>**
+Online booking for a barbershop with three chairs. Each barber has a pole, and the pole is his day from opening to closing time. Striped parts are taken, white parts are free. The customer drags a red marker to a free spot, types a name and books.
 
-Booking for barbershops. Every barber has a pole, and the pole is the day: stripes are taken, white is free. Customers drag a red marker to a free spot and book. The appointment arrives in the diary of the shop at once.
+Try the [customer's page](https://alfares8.github.io/qassa-booking/?lang=en) with the [diary of the shop](https://alfares8.github.io/qassa-booking/?view=shop&lang=en) in a second window next to it.
 
-To see both sides at work, open the customer's page and the diary in two windows. They stay in step.
+## What happens to a booking
 
-## What is where
+1. The page sends service, barber, day, start and name. Price and length are left out; a request that contains them is refused.
+2. The server checks opening hours, breaks and the public holidays of Lower Saxony, and whether the time has already passed.
+3. SQLite stores one row for every quarter of an hour in the chair. Day, barber and minute form the primary key, so whoever comes a moment later gets a 409 and is offered the nearest free time. In the tests twenty customers ask for the same time at once, and one of them gets it.
+4. All open pages hear that the day has changed and load it again. Customers only learn when a barber is busy. The names are in the diary, and that needs the key of the shop.
 
-| Folder | Job | Tools |
-| --- | --- | --- |
-| `packages/core` | Opening hours, public holidays, free times, booking rules | TypeScript, Zod |
-| `apps/web` | The customer's page and the diary | React, TypeScript, Tailwind CSS, GSAP, Framer Motion |
-| `apps/api` | Bookings, diary, live updates | Node.js, Express, SQLite |
+## Using it for another shop
 
-## Run it
-
-You need Node.js 22.13 or newer.
+Services, prices, barbers, opening hours and breaks are in `packages/core/src/shop.ts`. The texts are in `apps/web/src/i18n`, one file for each of the twelve languages.
 
 ```bash
 npm install
-cp apps/api/.env.example apps/api/.env
+cp apps/api/.env.example apps/api/.env   # put a long random text into SHOP_KEY
 npm run dev:api
 ```
 
-Put a long random text of your own into `SHOP_KEY`. In a second terminal:
+And in a second terminal:
 
 ```bash
 VITE_API_URL=http://localhost:4000 npm run dev:web
 ```
 
-Customers use `http://localhost:5173`, the shop uses `http://localhost:5173/?view=shop` and its key. Without `VITE_API_URL` the page runs as a demo with made-up data.
+You need Node.js 22.13 or newer. Customers open `http://localhost:5173`, the shop opens `http://localhost:5173/?view=shop`. Without `VITE_API_URL` the page uses made-up data and no server. Tests start with `npm test`.
 
-```bash
-npm test
-npm run typecheck
-npm run build
-```
+## Code
 
-## Decisions worth knowing
-
-- **The database rules out double bookings.** Every quarter of an hour in a chair is one row with a primary key. Twenty customers asking for the same time at the same moment get one yes and nineteen friendly answers, even with several server processes.
-- **Customers never receive names.** They only learn when a barber is busy. Neighbouring appointments are joined, so nobody can tell one long visit from two short ones.
-- **Live updates carry no data.** The server says "this day has changed" and each page asks for what it is allowed to see.
-- **The server works out price and length.** A request that brings its own is refused.
-- **Dates are calendar days, not moments.** Time zones and summer time cannot move an appointment.
-- **The demo is not a mock-up.** It uses the same rules as the server, and both stores have to pass the same tests.
-- **Twelve languages, one file each.** Copy `apps/web/src/i18n/en.ts`, translate it, add one line to `index.ts`. A missing text fails the build.
-
-## API
+`packages/core` knows the rules and nothing about browsers or databases. `apps/web` (React, Tailwind CSS, GSAP, Framer Motion) and `apps/api` (Express, SQLite) both use it, and so does the demo, which has to pass the same store tests as the real database.
 
 | Request | Who | Answer |
 | --- | --- | --- |
-| `GET /api/days/:date` | anyone | Opening hours and busy times, no names |
-| `GET /api/days/:date/events` | anyone | Server-sent events when the day changes |
-| `POST /api/bookings` | anyone | Books a time, or 409 if it is gone |
-| `DELETE /api/bookings/:id` | whoever knows the id | Cancels |
-| `GET /api/shop/days/:date` | the shop, with its key | The diary with names |
+| `GET /api/days/:date` | anyone | opening hours and busy times |
+| `GET /api/days/:date/events` | anyone | an event whenever the day changes |
+| `POST /api/bookings` | anyone | the booking, or 409 if the time is gone |
+| `DELETE /api/bookings/:id` | whoever knows the id | cancels |
+| `GET /api/shop/days/:date` | the shop, with its key | the diary with names |
 
-## Limits
+## What is missing
 
-- The live page is a demo. GitHub Pages only serves files, so its appointments live in your browser and are gone after a reload. The API runs on your own computer or any Node.js host.
-- One shared key opens the diary. A shop with staff would need accounts.
-- There are no reminders by e-mail or text message.
-- Only Arabic, English and German have been proofread. A native speaker should read the other languages before a real shop uses them.
+Accounts, for a start: one shared key opens the diary, which is too little for a shop with changing staff. There are no reminders by e-mail or text message either. Nine of the twelve translations still need a native speaker; Arabic, English and German have been proofread.
+
+The live page has no server behind it. Its appointments stay in your browser and are gone after a reload.
 
 Built with the help of Claude (AI).
